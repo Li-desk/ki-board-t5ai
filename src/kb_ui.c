@@ -150,7 +150,7 @@ OPERATE_RET kb_ui_init(void)
     TUYA_CALL_ERR_RETURN(tdd_disp_spi_st7789_register(DISPLAY_NAME, &disp_cfg));
 
     lv_vendor_init(DISPLAY_NAME);
-    /* game ticks (tank / plane / monster sprites + LVGL ops) run on this
+    /* game ticks (shooter sprites + LVGL ops) run on this
      * stack. 8KB crashed on device: a level-up inside the shooter tick
      * overflowed it and the CPU executed on the 0xDC stack-fill area
      * (BusFault @ lvgl thread, black-screen reboot). 32KB leaves plenty
