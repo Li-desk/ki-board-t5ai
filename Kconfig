@@ -1,0 +1,42 @@
+menu "configure app (tuya_t5_kiboard) "
+
+config APP_CONFIG
+    bool
+    default y
+    select ENABLE_AI_COMPONENTS
+
+config TUYA_PRODUCT_ID
+    string "product ID of project"
+    default "please_fill_your_pid"
+    help
+      The Tuya product ID (PID) of your AI keyboard product. Create a product on
+      https://platform.tuya.com and copy its PID here. Cloud AI chat (ASR/LLM/TTS)
+      only works after the device is provisioned with this PID.
+
+config ENABLE_KB_LCD
+    bool "enable Ki-board ST7789 320x240 SPI LCD (registered by app)"
+    default y
+    select ENABLE_DISPLAY
+    select ENABLE_LIBLVGL
+    help
+      Ki-board expansion board LCD: ST7789P3 240x320 panel used in landscape
+      (320x240), 4-wire SPI on T5 SPI0, MADCTL 0xA0, INVON required.
+      The app's own dark-panel UI is covered by the SDK ai_ui fullscreen chat
+      screen, so its SimSun CJK font is not needed (saves FLASH for the bigger
+      FONT_TEXT_SIZE_20_4 chat font).
+
+config ENABLE_KB_WS2812
+    bool "enable Ki-board 7x WS2812 key LEDs (SPI1)"
+    default y
+    select ENABLE_LEDS_PIXEL
+
+config ENABLE_KB_ENCODER
+    bool "enable Ki-board EC11 rotary encoder"
+    default y
+    select ENABLE_ENCODER
+
+config KB_LCD_SPI_CLOCK_HZ
+    int "Ki-board LCD SPI clock (Hz)"
+    default 48000000
+
+endmenu
