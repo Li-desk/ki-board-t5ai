@@ -1,5 +1,7 @@
 # ki-board（TuyaOpen / T5AI-Core）
 
+[English](README_EN.md)
+
 一个跑在 **Ki-board v0.3 扩展板 + T5AI-Core** 上的 AI 智能键盘固件。
 基于 [TuyaOpen](https://github.com/tuya/TuyaOpen) 的 `your_chat_bot` 示例移植而来，
 在保留云端 AI 语音对话的同时，增加了主页、天气、系统信息、四款内置小游戏，
