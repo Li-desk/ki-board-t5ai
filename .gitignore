@@ -1,0 +1,34 @@
+# 构建产物
+.build/
+dist/
+build/
+*.o
+*.a
+*.elf
+*.bin
+*.ko
+*.map
+
+# 设备授权 / 运行时数据
+tuyadb/
+*.log
+logs/
+tuya_config_secrets.h
+
+# 字体/资源原始备份（体积大，非运行必需）
+*.bak
+*.bak-*
+*.orig
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
