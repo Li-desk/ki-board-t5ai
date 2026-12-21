@@ -1,12 +1,12 @@
 /**
  * @file kb_games.c
- * @brief Ki-board ink-wash game console: 5 mini games (Snake / Breakout /
- *        Tetris / 2048 / Spirit Shot), one shared jade UI.
+ * @brief Ki-board game console: 4 mini games (Snake / Breakout / Spirit Shot /
+ *        LED Match), one shared UI.
  *
  * One fullscreen opaque container on lv_layer_top() covers the SDK chat
- * screen (chat UI stays untouched). Encoder press = menu entry, K6 = exit.
- * Key/encoder callbacks hold lv_vendor_disp_lock(); the lv_timer tick runs
- * on the LVGL thread and must not lock.
+ * screen (chat UI stays untouched). Games are entered from the home page;
+ * K6 returns to the home page. Key/encoder callbacks hold lv_vendor_disp_lock();
+ * the lv_timer tick runs on the LVGL thread and must not lock.
  */
 #include "tal_api.h"
 
@@ -118,8 +118,8 @@ typedef enum {
     GAMES_STATE_MENU,
     GAMES_STATE_SNAKE,
     GAMES_STATE_BRICK,
-    /* slot 4/5 (Tank=Sokoban, Flappy=Connect Four) were removed; keep the
-     * SHOOTER value at 6 so its "kb_best%d" KV key stays compatible. */
+    /* slots 3/4/5 are unused; SHOOTER stays at 6 so its "kb_best%d" highscore
+     * KV key remains compatible with existing devices. */
     GAMES_STATE_SHOOTER = 6,
     GAMES_STATE_LED = 7,      /* LED tile matching (1D Zuma) */
 } GAMES_STATE_E;
@@ -311,7 +311,7 @@ static uint16_t __shade(uint8_t r, uint8_t g, uint8_t b, int pct)
  */
 static void __ink_bg(uint16_t *fb, int water, uint16_t phase)
 {
-    (void)water;   /* tank battle shares this ink-wash stage backdrop */
+    (void)water;   /* shared backdrop for all games */
     for (int y = 0; y < GAME_H; y++) {
         int t = y * 100 / GAME_H;
         uint16_t c = C565(230 - t * 55 / 100, 246 - t * 40 / 100,
@@ -3221,9 +3221,9 @@ BOOL_T kb_games_key(int key_idx)
         return TRUE;
     }
 
-    /* K3: universal pause / resume for all games. In the chat UI K3 is
-     * "volume down", but kb_input forwards EVERY key press to the game while
-     * kb_games_active(), so this index is free inside a game. */
+    /* K3: universal pause / resume for all games. In the chat UI K3 is a
+     * no-op (volume moved to the home page), and kb_input forwards EVERY key
+     * press to the game while kb_games_active(), so this index is free here. */
     if (GK_PAUSE == key_idx &&
         (GAMES_STATE_SNAKE == sg_g.state || GAMES_STATE_BRICK == sg_g.state ||
          GAMES_STATE_SHOOTER == sg_g.state || GAMES_STATE_LED == sg_g.state)) {
@@ -3254,7 +3254,7 @@ BOOL_T kb_games_key(int key_idx)
     switch (sg_g.state) {
     case GAMES_STATE_MENU:
         /* selection screen: K2/K5 move selection, K1 (or encoder) starts,
-         * K6 STILL exits to the chat UI as requested */
+         * K6 returns to the home page */
         if (GK_UP == key_idx) {
             sg_g.menu_sel = (sg_g.menu_sel + MENU_ITEMS - 1) % MENU_ITEMS;
             __menu_update();
