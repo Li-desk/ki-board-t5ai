@@ -2,23 +2,21 @@
  * @file kb_input.c
  * @brief Ki-board input: 6 keys + EC11 encoder, gesture -> action mapping.
  *
- * Default keymap (mirrors ki-board's design, adapted to the AI chat features):
+ * Keymap (chat state; see kb_home.c / kb_games.c for home / game states):
  *  All actions fire on PRESS_DOWN (zero delay, fast repeat presses are never
  *  swallowed by the click/repeat arbitration window).
- *  - K5      : hold-to-talk (PTT) ONLY in HOLD mode. Hold >400ms = talk,
- *              release = upload. In other modes it just interrupts the AI.
+ *  - K5      : push-to-talk in HOLD mode (tap <400ms = interrupt, hold >=400ms
+ *              = talk, release = upload); ONE_SHOT starts on single click;
+ *              WAKEUP/FREE only interrupt on press.
  *  - K1      : next AI chat mode
- *  - K2      : volume up (+10)
- *  - K3      : volume down (-10)
- *  - K4      : mute toggle
- *  - K6      : interrupt AI output
+ *  - K2 / K3 : no-op in chat (selection and volume live on the home page)
+ *  - K4      : interrupt AI output
+ *  - K6      : return to the home page (games are opened from Home > Games)
  *  - K1+K6   : held together 5s = reset network config (re-provision)
- *  - Encoder : rotate = scroll chat history (volume +/- when no history),
- *              press = open the game console
+ *  - Encoder : rotate = scroll chat history, press = return to home page
  *
- *  While the game console is active, ALL key events are routed to kb_games:
- *  menu K6 exits, in-game K2/K5/K4/K6 = up/down/left/right, K1 = action.
- *  Chat-side keymap above is untouched.
+ *  Keys are routed by state: home -> kb_home, games -> kb_games (while active
+ *  ALL key events go to the game UI), otherwise the chat keymap above applies.
  */
 #include "tal_api.h"
 
@@ -129,14 +127,14 @@ static void __kb_enc_timer_cb(TIMER_ID timer_id, void *arg)
         } else if (kb_games_active()) {
             kb_games_encoder_rotate(steps);
         } else {
-            /* Volume is adjusted on the HOME page only (K3/K4). In chat the
-             * encoder is purely a history scroller; no silent volume change. */
+            /* Volume is adjusted on the HOME page only (K2/K5 there). In chat
+             * the encoder is purely a history scroller; no silent volume change. */
             ai_ui_wechat_chat_scroll(steps);
         }
     }
 
-    /* press -> game console toggle (chat -> menu -> game -> menu).
-     * AI interrupt is on K6. */
+    /* press -> home confirm / game menu step / chat return-to-home.
+     * AI interrupt is on K4 (K6 returns to home). */
     if (pressed && !sg_input.enc_last_pressed) {
         if (kb_home_is_visible()) {
             kb_home_key(0);            /* encoder press = confirm on home */
