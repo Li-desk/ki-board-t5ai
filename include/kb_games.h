@@ -25,8 +25,8 @@ void kb_games_open_menu(void);
 void kb_games_refresh_locale(void);
 
 /**
- * @brief Encoder pressed: chat -> open menu; menu -> start selected game;
- *        in-game -> back to menu.
+ * @brief Encoder pressed: menu -> start selected game; in-game -> back to menu.
+ *        (Games are entered from the home page; chat never opens them directly.)
  */
 void kb_games_encoder_press(void);
 
@@ -40,9 +40,10 @@ void kb_games_encoder_rotate(int steps);
 /**
  * @brief Route a key press (key_idx 0..5 = K1..K6) to the game UI.
  *        Only meaningful on PRESS_DOWN.
- *        Menu: K2/K5 select, K1 start, K6 exit to chat.
- *        In-game: K2=up K5=down K4=left K6=right, K1=action
- *        (pause/serve/restart). Exit in-game = encoder press -> menu -> K6.
+ *        Menu: K2/K5 select, K1 start, K6 return to home page.
+ *        In-game: K3 = pause/resume, K6 = back to menu (while paused);
+ *        K2/K5/K4/K6 = directions, K1 = action (varies per game).
+ *        Exit in-game = encoder press -> menu -> K6 -> home page.
  * @param key_idx pressed key index
  * @return TRUE if the key was consumed by the game UI
  */
